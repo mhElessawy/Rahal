@@ -271,6 +271,7 @@
                     المبلغ
                 </a>
             </th>
+            <th>إلتزامات آخرى (ضمن المبلغ)</th>
             <th class="@((currentField == "ContractType") ? currentSort : "")">
                 <a asp-action="Index"
                    asp-route-sortField="ContractType"
@@ -318,6 +319,7 @@
                 <td>@Html.DisplayFor(modelItem => item.ToDate)</td>
                 <td>@Html.DisplayFor(modelItem => item.NoOfDays)</td>
                 <td>@Html.DisplayFor(modelItem => item.BillPayed)</td>
+                <td>@Html.DisplayFor(modelItem => item.OtherObligations)</td>
                 <td>
                     @if (item.Contract!.ContractType == 0)
                     {

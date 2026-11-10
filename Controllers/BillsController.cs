@@ -62,6 +62,7 @@ namespace RahalWeb.Controllers
 
             var query = _context.Bills
                 .FromSqlRaw($"Select * from Bill where EmployeeId In ( Select Id From EmployeeInfo where CompanyId  IN ({companyIdsString}))")
+                .Include(c => c.ContractDetails)
                 .Include(c => c.Employee)
                 .Include(c => c.Contract)
                 .Include(c => c.Contract!.Car).Where(a=>a.DeleteFlag == 0 )
@@ -785,7 +786,7 @@ namespace RahalWeb.Controllers
                 "رقم الفاتورة", "رقم العقد", "رقم السيارة", "رقم السائق",
                 "الرقم المدني", "اسم السائق", "تاريخ الفاتورة", "الوقت",
                 "من تاريخ", "إلى تاريخ", "عدد الأيام", "المبلغ",
-                "نوع العقد", "ملاحظات"
+                "نوع العقد", "ملاحظات", "إلتزامات آخرى (ضمن المبلغ)"
                     };
 
                     for (int i = 0; i < headers.Length; i++)
@@ -813,6 +814,7 @@ namespace RahalWeb.Controllers
                         worksheet.Cell(row, 12).Value = bill.BillPayed;
                         worksheet.Cell(row, 13).Value = bill.Contract?.ContractType == 0 ? "يومي" : "شهري";
                         worksheet.Cell(row, 14).Value = bill.BillHent;
+                        worksheet.Cell(row, 15).Value = bill.OtherObligations;
 
                         row++;
                     }
@@ -822,6 +824,7 @@ namespace RahalWeb.Controllers
 
                     // Format currency column
                     worksheet.Column(12).Style.NumberFormat.Format = "#,##0.00";
+                    worksheet.Column(15).Style.NumberFormat.Format = "#,##0.00";
 
                     // Create memory stream
                     var stream = new MemoryStream();
@@ -849,6 +852,7 @@ namespace RahalWeb.Controllers
            string? CarNoSearch, int? EmpNoSearch, string? ContractNoSearch, int? companyId, int? pageNumber, DateTime? FromDateSearch, DateTime? ToDateSearch, string? EmpNameSearch, int? UserId)
         {
             var query = _context.Bills
+             .Include(c => c.ContractDetails)
              .Include(c => c.Employee)
              .Include(c => c.Contract)
              .Include(c => c.Contract!.Car).Where(a => a.DeleteFlag == 0).OrderByDescending(c => c.Id);

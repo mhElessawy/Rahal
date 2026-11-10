@@ -399,6 +399,12 @@
             <th>
                 القسط
             </th>
+            <th>
+                إلتزامات آخرى
+            </th>
+            <th>
+                الإجمالي
+            </th>
             <th></th>
         </tr>
     </thead>
@@ -432,6 +438,12 @@
                 </td>
                 <td>
                     @Html.DisplayFor(modelItem => item.CreditMonthPay)
+                </td>
+                <td>
+                    @((item.Employee?.Salary ?? 0m).ToString("N2"))
+                </td>
+                <td>
+                    @(((item.DailyCredit ?? 0m) + (item.CreditMonthPay ?? 0m) + (item.Employee?.Salary ?? 0m)).ToString("N2"))
                 </td>
 
                 <td class="action-links">

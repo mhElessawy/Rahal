@@ -325,9 +325,14 @@ namespace RahalWeb.Controllers
 
                     var existingDetail = await GetPayableDetailsAsync(contractDetails.ContractId!.Value, NoOfMonth);
 
+                    if (!existingDetail.Any())
+                    {
+                        return NotFound();
+                    }
+
                     DateOnly toDate = default;
                     DateOnly fromdate = default;
-                    decimal? totalDailyCreditAndCarCredit = 0;
+                    decimal totalPayment = 0m;
                     int EmpId = 0;
                     for (int i = 0; i < existingDetail.Count; i++)
                     {
@@ -343,25 +348,26 @@ namespace RahalWeb.Controllers
                         {
                             toDate = (DateOnly)existingDetail[i].DailyCreditDate!;
                         }
-                        totalDailyCreditAndCarCredit += (decimal?)(existingDetail[i].DailyCredit + (decimal?)existingDetail[i].CarCredit);
-                    }
-                    if (existingDetail == null)
-                    {
-                        return NotFound();
+                        totalPayment += (existingDetail[i].DailyCredit ?? 0m)
+                            + (existingDetail[i].CarCredit ?? 0m) + existingDetail[i].OtherObligations;
                     }
                     // add bill
 
                     int maxBillNo = await _context.Bills.MaxAsync(b => (int)b.BillNo!);
 
                     ViewBag.MaxmaxBillNo = maxBillNo + 1;
-                    string billhent = contractDetails.CarCredit > 0 ? "إيجار + قسط" : "إيجار";
+                    string billhent = existingDetail.Any(detail => detail.CarCredit > 0) ? "إيجار + قسط" : "إيجار";
+                    if (existingDetail.Sum(detail => detail.OtherObligations) != 0m)
+                    {
+                        billhent += " + إلتزامات آخرى";
+                    }
                     var bill = new Bill
                     {
                         BillNo = ViewBag.MaxmaxBillNo,
                         ContractId = contractDetails.ContractId,
                         UserId = HttpContext.Session.GetInt32("UserId"),
                         UserRecievedId = HttpContext.Session.GetInt32("UserId"),
-                        BillPayed = totalDailyCreditAndCarCredit,
+                        BillPayed = totalPayment,
                         BillDate = DateOnly.FromDateTime(DateTime.Now),
                         BillTime = TimeOnly.FromDateTime(DateTime.Now),
                         FromDate = fromdate,
@@ -467,6 +473,7 @@ namespace RahalWeb.Controllers
             }
 
             var printBill = _context.Bills
+                .Include(c => c.ContractDetails)
                 .Include(c => c.Employee)
                 .Include(c => c.User)
                 .Include(c => c.Contract)
@@ -505,6 +512,7 @@ namespace RahalWeb.Controllers
         {
             return await _context.ContractDetails
                 .Include(c => c.Contract)
+                    .ThenInclude(c => c!.Employee)
                 .Where(c => c.ContractId == contractId && (c.Status == 0 || c.Status == 2))
                 .Where(c =>
                     // إذا كان فيه Status = 3
@@ -547,6 +555,7 @@ namespace RahalWeb.Controllers
 
                 decimal? totalDailyCredit = (decimal?)unpaidDetails.Sum(cd => cd.DailyCredit);
                 decimal? totalCarCredit = (decimal?)unpaidDetails.Sum(cd => cd.CarCredit);
+                decimal totalOtherObligations = unpaidDetails.Sum(cd => cd.OtherObligations);
 
                 // Get the maximum date and format it properly
                 DateOnly? lastDate = (DateOnly?)unpaidDetails.Max(cd => cd.DailyCreditDate);
@@ -557,6 +566,7 @@ namespace RahalWeb.Controllers
                     success = true,
                     totalDailyCredit = totalDailyCredit,
                     totalCarCredit = totalCarCredit,
+                    totalOtherObligations = totalOtherObligations,
                     lastDate = formattedDate // Use the formatted date
                 });
             }

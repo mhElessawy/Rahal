@@ -380,6 +380,7 @@ else
                 <th>رقم السيارة</th>
                 <th>مبلغ الإيجار</th>
                 <th>مبلغ القسط</th>
+                <th>إلتزامات آخرى</th>
                 <th>الإجمالي</th>
                 <th></th>
             </tr>
@@ -395,7 +396,8 @@ else
                     <td>@Html.DisplayFor(modelItem => item.Contract!.Car!.CarCode)</td>
                     <td>@Html.DisplayFor(modelItem => item.DailyCredit)</td>
                     <td>@Html.DisplayFor(modelItem => item.CarCredit)</td>
-                    <td>@(item.DailyCredit + item.CarCredit)</td>
+                    <td>@Html.DisplayFor(modelItem => item.OtherObligations)</td>
+                    <td>@((item.DailyCredit ?? 0m) + (item.CarCredit ?? 0m) + item.OtherObligations)</td>
                     <td class="action-links">
                         <a asp-action="Details" asp-route-id="@item.Id" class="btn-details"><i class="fas fa-info-circle"></i> تفاصيل</a>
                         @if (user!.PaySave == true)

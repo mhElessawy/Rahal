@@ -567,6 +567,7 @@ namespace RahalWeb.Controllers
             ViewBag.UserRecievedId = ViewBag.UserId;
 
             var viewModel = await GetReceivedMoneyViewModelAsync(UserId, FromDate, ToDate);
+            ViewBag.TotalBillPayed = viewModel.TotalBillPayed;
 
             ViewData["UserIdFilter"] = UserId;
             ViewData["FromDateFilter"] = FromDate?.ToString("yyyy-MM-dd");
@@ -580,6 +581,7 @@ namespace RahalWeb.Controllers
         private async Task<ReceivedMoneyViewModel> GetReceivedMoneyViewModelAsync(int? UserId, DateOnly? FromDate, DateOnly? ToDate)
         {
             var query = _context.Bills
+                .Include(e => e.ContractDetails)
                 .Include(e => e.Contract)
                 .Include(e => e.User)
                 .Include(e => e.Employee)
@@ -695,7 +697,7 @@ namespace RahalWeb.Controllers
                     var headers = new string[]
                     {
                         "رقم الفاتورة", "رقم العقد", "رقم السيارة", "رقم السائق", "اسم السائق",
-                        "تاريخ الفاتورة", "من تاريخ", "إلى تاريخ", "المبلغ", "ملاحظات"
+                        "تاريخ الفاتورة", "من تاريخ", "إلى تاريخ", "المبلغ", "ملاحظات", "إلتزامات آخرى (ضمن المبلغ)"
                     };
 
                     for (int i = 0; i < headers.Length; i++)
@@ -718,6 +720,7 @@ namespace RahalWeb.Controllers
                         worksheet.Cell(row, 8).Value = item.ToDate.ToString();
                         worksheet.Cell(row, 9).Value = item.BillPayed;
                         worksheet.Cell(row, 10).Value = item.BillHent;
+                        worksheet.Cell(row, 11).Value = item.OtherObligations;
                         row++;
                     }
 
@@ -731,6 +734,7 @@ namespace RahalWeb.Controllers
                         worksheet.Cell(row, 6).Value = item.DebitPayDate.ToString();
                         worksheet.Cell(row, 9).Value = item.DebitPayQty;
                         worksheet.Cell(row, 10).Value = item.DebitInfo?.DebitDescrp;
+                        worksheet.Cell(row, 11).Value = 0m;
                         row++;
                     }
 
@@ -742,12 +746,14 @@ namespace RahalWeb.Controllers
                         worksheet.Cell(row, 6).Value = item.CompDebitDate.ToString();
                         worksheet.Cell(row, 9).Value = item.CompDebitPayed;
                         worksheet.Cell(row, 10).Value = item.CompanyDebits?.DebitReson;
+                        worksheet.Cell(row, 11).Value = 0m;
                         row++;
                     }
 
                     worksheet.Cell(row + 1, 8).Value = "إجمالي الإيراد";
                     worksheet.Cell(row + 1, 8).Style.Font.Bold = true;
                     worksheet.Cell(row + 1, 9).Value = viewModel.TotalBillPayed;
+                    worksheet.Cell(row + 1, 11).Value = viewModel.Bills.Sum(bill => bill.OtherObligations);
                     worksheet.Cell(row + 1, 9).Style.Font.Bold = true;
 
                     worksheet.Columns().AdjustToContents();
@@ -947,6 +953,7 @@ namespace RahalWeb.Controllers
             TempData.Keep();
             // Get companies for dropdown
             var query = _context.Bills
+                .Include(e => e.ContractDetails)
                 .Include(e => e.Contract)
                 .Include(e => e.User)
                 .Include(e => e.Employee)

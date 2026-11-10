@@ -58,6 +58,7 @@
             <th>
                 ملاحظات
             </th>
+            <th>إلتزامات آخرى (ضمن المبلغ)</th>
         </tr>
     </thead>
     <tbody>
@@ -97,6 +98,7 @@
                 <td>
                     @Html.DisplayFor(modelItem => item.BillHent)
                 </td>
+                <td>@Html.DisplayFor(modelItem => item.OtherObligations)</td>
 
 
             </tr>
@@ -147,6 +149,7 @@
                 <td>
                     @Html.DisplayFor(modelItem => item.DebitInfo!.DebitDescrp)
                 </td>
+                <td>0.00</td>
 
 
             </tr>
@@ -187,6 +190,7 @@
                 <td>
                     @Html.DisplayFor(modelItem => item.CompanyDebits!.DebitReson)
                 </td>
+                <td>0.00</td>
             </tr>
         }
 
@@ -197,6 +201,7 @@
 
 <div dir="rtl">
     إجمالي الإيراد: @(@Model.TotalBillPayed != null ? String.Format("{0:C}", @Model.TotalBillPayed) : "0.00")
+    <div>إلتزامات آخرى (ضمن الإجمالي): @Model.Bills.Sum(bill => bill.OtherObligations).ToString("N2")</div>
 </div>
 
 

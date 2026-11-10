@@ -73,6 +73,11 @@
                             <span id="carCredit">@Html.DisplayFor(model => model.CarCredit)</span>
                         </div>
 
+                        <div class="info-item">
+                            <label>إلتزامات آخرى</label>
+                            <span id="otherObligations">@Html.DisplayFor(model => model.OtherObligations)</span>
+                        </div>
+
                         @if (user!.DebitLatePay == true)
                         {
                             <div class="info-item">
@@ -130,6 +135,7 @@
         const toDateSpan = $("#toDateField");
         const dailyCreditSpan = $("#dailyCredit");
         const carCreditSpan = $("#carCredit");
+        const otherObligationsSpan = $("#otherObligations");
         const latePayInput = $("#latePay"); // This could be either input or span
         const totalAmountSpan = $("#totalAmount");
         const dailyCreditInput = $("#DailyCredit");
@@ -161,7 +167,8 @@
             const carCredit = parseValue(carCreditSpan.text());
             const latePay = getLatePayValue();
 
-            const total = dailyCredit + carCredit + latePay;
+            const otherObligations = parseValue(otherObligationsSpan.text());
+            const total = dailyCredit + carCredit + otherObligations + latePay;
             totalAmountSpan.text(formatNumber(total));
         }
 
@@ -186,6 +193,7 @@
                         toDateSpan.text(response.lastDate);
                         dailyCreditSpan.text(formatNumber(response.totalDailyCredit));
                         carCreditSpan.text(formatNumber(response.totalCarCredit));
+                        otherObligationsSpan.text(formatNumber(response.totalOtherObligations));
 
                         // Update hidden form fields
                         dailyCreditInput.val(response.totalDailyCredit);
@@ -212,6 +220,7 @@
         }
 
         // Initialize on load
+        calculateTotal();
         monthsInput.trigger('change');
     });
      

@@ -14,6 +14,7 @@
     var bankBillNo = Model?.BankBillNo ?? "N/A";
     var bankDate = Model?.BankDate?.ToString("dd/MM/yyyy") ?? "N/A";
     var billPayed = Model?.BillPayed ?? 0;
+    var otherObligations = Model?.OtherObligations ?? 0m;
     var latePay = ViewBag.LatePay ?? 0;
     var carCredit = ViewBag.NoOfCredit ?? 0;
 }
@@ -43,6 +44,8 @@
                         <div class="info-value">@noOfDays</div>
                         <div class="info-label">المبلغ:</div>
                         <div class="info-value">@billPayed</div>
+                        <div class="info-label">إلتزامات آخرى (ضمن المبلغ):</div>
+                        <div class="info-value">@otherObligations</div>
 
                         <div class="info-label">مبلغ الغرامة:</div>
                         <div class="info-value">@latePay</div>

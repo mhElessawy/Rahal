@@ -384,6 +384,9 @@
                 مبلغ القسط
             </th>
             <th>
+                إلتزامات آخرى
+            </th>
+            <th>
                 الإجمالي
             </th>
             <th></th>
@@ -415,7 +418,10 @@
                     @Html.DisplayFor(modelItem => item.CarCredit)
                 </td>
                 <td>
-                    @(item.DailyCredit + item.CarCredit)
+                    @Html.DisplayFor(modelItem => item.OtherObligations)
+                </td>
+                <td>
+                    @((item.DailyCredit ?? 0m) + (item.CarCredit ?? 0m) + item.OtherObligations)
                 </td>
 
                 <td class="action-links">
