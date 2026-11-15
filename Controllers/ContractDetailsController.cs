@@ -71,6 +71,8 @@ namespace RahalWeb.Controllers
             if (!hasFilter)
                 return View(new List<ContractDetail>());
 
+            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+
             // لو فيه فلتر → اشتغل الـ query بس على البيانات المفلترة
             var baseQuery = _context.ContractDetails
                      .FromSqlRaw($"select * from ContractDetails where ContractId In (Select Id from Contract where DeleteFlag = 0 and status = 0 and  EmployeeId In ( Select Id From EmployeeInfo where CompanyId  IN ({companyIdsString})))")
@@ -303,6 +305,7 @@ namespace RahalWeb.Controllers
             ViewBag.LatePayId = _context.DeffInformation
                                     .FirstOrDefault()?
                                     .DebitPayLatId ?? 0;
+            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
 
 
             // Only calculate late pay if daysDifference is positive (payment is late)
@@ -332,7 +335,8 @@ namespace RahalWeb.Controllers
 
                     DateOnly toDate = default;
                     DateOnly fromdate = default;
-                    decimal totalPayment = 0m;
+                    decimal otherObligations = await GetTotalOtherObligationsAsync(existingDetail);
+                    decimal totalPayment = otherObligations;
                     int EmpId = 0;
                     for (int i = 0; i < existingDetail.Count; i++)
                     {
@@ -349,7 +353,7 @@ namespace RahalWeb.Controllers
                             toDate = (DateOnly)existingDetail[i].DailyCreditDate!;
                         }
                         totalPayment += (existingDetail[i].DailyCredit ?? 0m)
-                            + (existingDetail[i].CarCredit ?? 0m) + existingDetail[i].OtherObligations;
+                            + (existingDetail[i].CarCredit ?? 0m);
                     }
                     // add bill
 
@@ -357,7 +361,7 @@ namespace RahalWeb.Controllers
 
                     ViewBag.MaxmaxBillNo = maxBillNo + 1;
                     string billhent = existingDetail.Any(detail => detail.CarCredit > 0) ? "إيجار + قسط" : "إيجار";
-                    if (existingDetail.Sum(detail => detail.OtherObligations) != 0m)
+                    if (otherObligations != 0m)
                     {
                         billhent += " + إلتزامات آخرى";
                     }
@@ -496,14 +500,25 @@ namespace RahalWeb.Controllers
             return View(printBill);
         }
         [HttpGet]
-        public IActionResult IndexMonthlyDetails(int? id)
+        public async Task<IActionResult> IndexMonthlyDetails(int? id)
         {
             TempData.Keep();
+            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            ViewBag.IncludeMonthlyOtherObligations = includeOtherObligations;
             var query = _context.ContractDetails.Include(c => c.Bill).Include(c => c.Contract)
                .Include(c => c.Contract!.Employee)
                .Include(c => c.Contract!.Car)
-               .Where(a => a.DeleteFlag == 0 && a.ContractId == id && (a.DailyCredit != 0 || a.CarCredit != 0) && a.Status != 3);
+               .Where(a => a.DeleteFlag == 0 && a.ContractId == id && a.Status != 3 &&
+                   (a.DailyCredit != 0 || a.CarCredit != 0 ||
+                    (includeOtherObligations && (a.Status == 0 || a.Status == 2) &&
+                     (a.Contract!.Employee!.Salary ?? 0m) != 0m)));
             return View(query);
+        }
+
+        private async Task<decimal> GetTotalOtherObligationsAsync(IEnumerable<ContractDetail> details)
+        {
+            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            return includeOtherObligations ? details.Sum(detail => detail.OtherObligations) : 0m;
         }
 
         // شهر الإجازة (Status = 2) بيتحسب كواحد من عدد الشهور المراد دفعها زي أي شهر عادي (مبيمدش الفترة)
@@ -555,7 +570,7 @@ namespace RahalWeb.Controllers
 
                 decimal? totalDailyCredit = (decimal?)unpaidDetails.Sum(cd => cd.DailyCredit);
                 decimal? totalCarCredit = (decimal?)unpaidDetails.Sum(cd => cd.CarCredit);
-                decimal totalOtherObligations = unpaidDetails.Sum(cd => cd.OtherObligations);
+                decimal totalOtherObligations = await GetTotalOtherObligationsAsync(unpaidDetails);
 
                 // Get the maximum date and format it properly
                 DateOnly? lastDate = (DateOnly?)unpaidDetails.Max(cd => cd.DailyCreditDate);

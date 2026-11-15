@@ -75,7 +75,7 @@
 
                         <div class="info-item">
                             <label>إلتزامات آخرى</label>
-                            <span id="otherObligations">@Html.DisplayFor(model => model.OtherObligations)</span>
+                            <span id="otherObligations">@(ViewBag.IncludeMonthlyOtherObligations == true ? Model.OtherObligations : 0m)</span>
                         </div>
 
                         @if (user!.DebitLatePay == true)

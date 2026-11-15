@@ -388,6 +388,7 @@ else
         <tbody>
             @foreach (var item in Model)
             {
+                var otherObligations = ViewBag.IncludeMonthlyOtherObligations == true ? item.OtherObligations : 0m;
                 <tr>
                     <td>@Html.DisplayFor(modelItem => item.Contract!.ContractNo)</td>
                     <td>@Html.DisplayFor(modelItem => item.DailyCreditDate)</td>
@@ -396,8 +397,8 @@ else
                     <td>@Html.DisplayFor(modelItem => item.Contract!.Car!.CarCode)</td>
                     <td>@Html.DisplayFor(modelItem => item.DailyCredit)</td>
                     <td>@Html.DisplayFor(modelItem => item.CarCredit)</td>
-                    <td>@Html.DisplayFor(modelItem => item.OtherObligations)</td>
-                    <td>@((item.DailyCredit ?? 0m) + (item.CarCredit ?? 0m) + item.OtherObligations)</td>
+                    <td>@otherObligations</td>
+                    <td>@((item.DailyCredit ?? 0m) + (item.CarCredit ?? 0m) + otherObligations)</td>
                     <td class="action-links">
                         <a asp-action="Details" asp-route-id="@item.Id" class="btn-details"><i class="fas fa-info-circle"></i> تفاصيل</a>
                         @if (user!.PaySave == true)

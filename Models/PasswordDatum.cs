@@ -69,6 +69,8 @@ public partial class PasswordDatum
 
     public bool PaySave { get; set; } = false;
 
+    public bool IncludeMonthlyOtherObligations { get; set; }
+
     public bool PayDelete { get; set; } = false;
 
     public bool DebitView { get; set; } = false;

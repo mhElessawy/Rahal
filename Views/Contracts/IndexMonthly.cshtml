@@ -411,6 +411,7 @@
     <tbody>
         @foreach (var item in Model)
         {
+            var otherObligations = ViewBag.IncludeMonthlyOtherObligations == true ? item.Employee?.Salary ?? 0m : 0m;
             <tr>
                 <td>
                     @Html.DisplayFor(modelItem => item.ContractNo)
@@ -440,10 +441,10 @@
                     @Html.DisplayFor(modelItem => item.CreditMonthPay)
                 </td>
                 <td>
-                    @((item.Employee?.Salary ?? 0m).ToString("N2"))
+                    @otherObligations.ToString("N2")
                 </td>
                 <td>
-                    @(((item.DailyCredit ?? 0m) + (item.CreditMonthPay ?? 0m) + (item.Employee?.Salary ?? 0m)).ToString("N2"))
+                    @(((item.DailyCredit ?? 0m) + (item.CreditMonthPay ?? 0m) + otherObligations).ToString("N2"))
                 </td>
 
                 <td class="action-links">

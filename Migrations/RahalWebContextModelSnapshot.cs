@@ -1480,6 +1480,9 @@ namespace RahalWeb.Migrations
                 b.Property<bool>("PaySave")
                     .HasColumnType("bit");
 
+                b.Property<bool>("IncludeMonthlyOtherObligations")
+                    .HasColumnType("bit");
+
                 b.Property<bool>("PayView")
                     .HasColumnType("bit");
 

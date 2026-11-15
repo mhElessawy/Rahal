@@ -51,6 +51,12 @@ public partial class RahalWebContext : DbContext
     public virtual DbSet<EmployeeSalary> EmployeeSalarys { get; set; }
 
     public virtual DbSet<PasswordDatum> PasswordData { get; set; }
+
+    public Task<bool> IncludesMonthlyOtherObligationsAsync(int? userId)
+    {
+        return PasswordData.AnyAsync(user => user.Id == userId && user.IncludeMonthlyOtherObligations);
+    }
+
     public virtual DbSet<Purshase> Purshases { get; set; }
     public virtual DbSet<UserCompanyNotAppear> UserCompanyNotAppears { get; set; }
     public virtual DbSet<Vacation> Vacations { get; set; }
