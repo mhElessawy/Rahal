@@ -512,7 +512,8 @@ namespace RahalWeb.Controllers
                .Where(a => a.DeleteFlag == 0 && a.ContractId == id && a.Status != 3 &&
                    (a.DailyCredit != 0 || a.CarCredit != 0 ||
                     (includeOtherObligations && (a.Status == 0 || a.Status == 2) &&
-                     (a.Contract!.Employee!.Salary ?? 0m) != 0m)));
+                     a.Contract!.Employee!.IncludeMonthlyOtherObligations &&
+                     (a.Contract.Employee.Salary ?? 0m) != 0m)));
             return View(query);
         }
 

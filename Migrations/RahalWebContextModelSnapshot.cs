@@ -1144,6 +1144,9 @@ namespace RahalWeb.Migrations
                 b.Property<decimal?>("Salary")
                     .HasColumnType("money");
 
+                b.Property<bool>("IncludeMonthlyOtherObligations")
+                    .HasColumnType("bit");
+
                 b.Property<string>("SecondNameAr")
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");

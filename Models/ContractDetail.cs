@@ -26,7 +26,7 @@ public partial class ContractDetail
     public string? StopReason { get; set; }
 
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-    public decimal OtherObligations => Contract?.Employee?.Salary ?? 0m;
+    public decimal OtherObligations => Contract?.Employee?.MonthlyOtherObligations ?? 0m;
 
     public virtual Bill? Bill { get; set; }
 

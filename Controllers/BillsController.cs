@@ -371,7 +371,7 @@ namespace RahalWeb.Controllers
             if (contract == null || !await _context.IncludesMonthlyOtherObligationsAsync())
                 return 0m;
 
-            return contract.Employee?.Salary ?? 0m;
+            return contract.Employee?.MonthlyOtherObligations ?? 0m;
         }
 
         [HttpGet]

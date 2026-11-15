@@ -55,6 +55,12 @@ public partial class EmployeeInfo
 
     public decimal? Salary { get; set; }
 
+    public bool IncludeMonthlyOtherObligations { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public decimal MonthlyOtherObligations => IncludeMonthlyOtherObligations ? Salary ?? 0m : 0m;
+
+
     public string? EmpPic { get; set; }
 
     public string? EmpAddress { get; set; }

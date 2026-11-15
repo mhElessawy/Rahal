@@ -411,7 +411,7 @@
     <tbody>
         @foreach (var item in Model)
         {
-            var otherObligations = ViewBag.IncludeMonthlyOtherObligations == true ? item.Employee?.Salary ?? 0m : 0m;
+            var otherObligations = ViewBag.IncludeMonthlyOtherObligations == true ? item.Employee?.MonthlyOtherObligations ?? 0m : 0m;
             <tr>
                 <td>
                     @Html.DisplayFor(modelItem => item.ContractNo)
