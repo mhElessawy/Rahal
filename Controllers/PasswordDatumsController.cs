@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
@@ -20,6 +21,23 @@ namespace RahalWeb.Controllers
         public PasswordDatumsController(RahalWebContext context)
         {
             _context = context;
+        }
+
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            if (!string.Equals(context.RouteData.Values["action"] as string, nameof(Login), StringComparison.OrdinalIgnoreCase))
+            {
+                var userId = HttpContext.Session.GetInt32("UserId");
+                bool isAdmin = await _context.PasswordData.AnyAsync(user =>
+                    user.Id == userId && user.DeleteFlag == 0 && user.UserAdmin);
+                if (!isAdmin)
+                {
+                    context.Result = StatusCode(StatusCodes.Status403Forbidden);
+                    return;
+                }
+            }
+
+            await base.OnActionExecutionAsync(context, next);
         }
 
         // GET: PasswordDatums
@@ -287,22 +305,28 @@ namespace RahalWeb.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChangePassword(int? id , PasswordDatum passwordDatum)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(int? id, [Bind("Id,Password")] PasswordDatum passwordDatum)
         {
             if (id != passwordDatum.Id)
             {
                 return NotFound();
             }
 
+            if (string.IsNullOrWhiteSpace(passwordDatum.Password))
+            {
+                ModelState.AddModelError(nameof(PasswordDatum.Password), "كلمة المرور مطلوبة");
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    passwordDatum.DeleteFlag = 0;
-                    passwordDatum.EmpId = 0;
-                    string hashedPassword = HashPassword(passwordDatum.Password!);
-                    passwordDatum.Password = hashedPassword; // Store the hashed versi
-                    _context.Update(passwordDatum);
+                    var currentUser = await _context.PasswordData.FindAsync(id);
+                    if (currentUser == null)
+                        return NotFound();
+
+                    currentUser.Password = HashPassword(passwordDatum.Password!);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)

@@ -23,6 +23,13 @@ namespace RahalWeb.Controllers
             _context = context;
         }
 
+        private Task<bool> CanEditEmployeeOtherObligationsAsync()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            return _context.PasswordData.AnyAsync(user =>
+                user.Id == userId && user.DeleteFlag == 0 && user.EmpSave && user.EmpOtherObligationsEdit);
+        }
+
         // GET: EmployeeInfoes
         public async Task<IActionResult> Index(int? searchString, string nameSearch, int? companyId, int? pageNumber)
         {
@@ -120,8 +127,9 @@ namespace RahalWeb.Controllers
         }
 
         // GET: EmployeeInfoes/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            ViewBag.CanEditEmployeeOtherObligations = await CanEditEmployeeOtherObligationsAsync();
             TempData["Username"] = HttpContext.Session.GetString("Username");
             ViewData["UserId"] = HttpContext.Session.GetInt32("UserId");
             TempData.Keep(); // Keeps all TempData values
@@ -150,6 +158,8 @@ namespace RahalWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(EmployeeInfo employeeInfo)
         {
+            bool canEditOtherObligations = await CanEditEmployeeOtherObligationsAsync();
+            ViewBag.CanEditEmployeeOtherObligations = canEditOtherObligations;
             TempData["Username"] = HttpContext.Session.GetString("Username");
             ViewData["UserId"] = HttpContext.Session.GetInt32("UserId");
             TempData.Keep(); // Keeps all TempData values
@@ -185,6 +195,7 @@ namespace RahalWeb.Controllers
                         employeeInfo.FullNameEn = employeeInfo.FirstNameEn + " " + employeeInfo.SecondNameEn + " " + employeeInfo.ThirdNameEn + " " + employeeInfo.LastNameEn;
                         employeeInfo.DeleteFlag = 0;
                         employeeInfo.UserId = HttpContext.Session.GetInt32("UserId");
+                        employeeInfo.IncludeMonthlyOtherObligations &= canEditOtherObligations;
 
                         _context.Add(employeeInfo);
                         await _context.SaveChangesAsync();
@@ -227,6 +238,7 @@ namespace RahalWeb.Controllers
             {
                 return NotFound();
             }
+            ViewBag.CanEditEmployeeOtherObligations = await CanEditEmployeeOtherObligationsAsync();
             ViewData["CompanyId"] = new SelectList(_context.CompanyInfos
                 .FromSqlRaw($"SELECT * FROM CompanyInfo WHERE DeleteFlag = 0 AND Id IN ({companyIdsString})")
                 , "Id", "CompNameAr");
@@ -249,6 +261,8 @@ namespace RahalWeb.Controllers
             {
                 return NotFound();
             }
+            bool canEditOtherObligations = await CanEditEmployeeOtherObligationsAsync();
+            ViewBag.CanEditEmployeeOtherObligations = canEditOtherObligations;
             TempData["Username"] = HttpContext.Session.GetString("Username");
             ViewData["UserId"] = HttpContext.Session.GetInt32("UserId");
             TempData.Keep(); // Keeps all TempData values
@@ -268,6 +282,8 @@ namespace RahalWeb.Controllers
                     employeeInfo.DeleteFlag = 0;
                     employeeInfo.UserId = 1;
                     _context.Update(employeeInfo);
+                    _context.Entry(employeeInfo).Property(employee => employee.IncludeMonthlyOtherObligations).IsModified =
+                        canEditOtherObligations && ModelState.ContainsKey(nameof(EmployeeInfo.IncludeMonthlyOtherObligations));
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)

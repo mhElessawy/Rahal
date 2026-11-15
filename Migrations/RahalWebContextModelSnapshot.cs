@@ -1455,6 +1455,9 @@ namespace RahalWeb.Migrations
                     .HasColumnType("int")
                     .HasDefaultValue(0);
 
+                b.Property<bool>("EmpOtherObligationsEdit")
+                    .HasColumnType("bit");
+
                 b.Property<bool>("EmpSave")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bit")

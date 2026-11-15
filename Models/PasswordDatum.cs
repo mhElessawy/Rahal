@@ -35,6 +35,8 @@ public partial class PasswordDatum
 
     public bool EmpSave { get; set; } = false;
 
+    public bool EmpOtherObligationsEdit { get; set; }
+
     public bool EmpDelete { get; set; } = false;
 
     public bool EmpArchive { get; set; } = false;
