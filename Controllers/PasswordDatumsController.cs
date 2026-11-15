@@ -303,7 +303,6 @@ namespace RahalWeb.Controllers
                     string hashedPassword = HashPassword(passwordDatum.Password!);
                     passwordDatum.Password = hashedPassword; // Store the hashed versi
                     _context.Update(passwordDatum);
-                    _context.Entry(passwordDatum).Property(user => user.IncludeMonthlyOtherObligations).IsModified = false;
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)

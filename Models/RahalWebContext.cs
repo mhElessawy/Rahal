@@ -52,9 +52,10 @@ public partial class RahalWebContext : DbContext
 
     public virtual DbSet<PasswordDatum> PasswordData { get; set; }
 
-    public Task<bool> IncludesMonthlyOtherObligationsAsync(int? userId)
+    public Task<bool> IncludesMonthlyOtherObligationsAsync()
     {
-        return PasswordData.AnyAsync(user => user.Id == userId && user.IncludeMonthlyOtherObligations);
+        return DeffInformation.AnyAsync(settings =>
+            settings.Id == Models.DeffInformation.GeneralSettingsId && settings.IncludeMonthlyOtherObligations);
     }
 
     public virtual DbSet<Purshase> Purshases { get; set; }
@@ -84,6 +85,7 @@ public partial class RahalWebContext : DbContext
                 .HasMaxLength(1000)
                 .HasDefaultValue("no");
             entity.Property(e => e.BillPayed).HasColumnType("money");
+            entity.Property(e => e.PaidOtherObligations).HasColumnType("money");
             entity.Property(e => e.DeleteFlag).HasDefaultValue(0);
             entity.Property(e => e.DeleteReson).HasMaxLength(500);
             entity.Property(e => e.UserId).HasColumnName("userId");

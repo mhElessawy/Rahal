@@ -393,7 +393,7 @@ namespace RahalWeb.Controllers
 
             // Pagination
             //int pageSize = 50; // Set your page size
-            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync();
             return View(query);
 
             //            return View(await PaginatedList<Contract>.CreateAsync(query.AsNoTracking(), pageNumber ?? 1, pageSize));

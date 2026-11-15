@@ -49,6 +49,9 @@ namespace RahalWeb.Controllers
         // GET: DeffInformations/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
+            if (!await CanEditGeneralSettingsAsync())
+                return StatusCode(StatusCodes.Status403Forbidden);
+
             if (id == null)
             {
                 return NotFound();
@@ -68,8 +71,11 @@ namespace RahalWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,DebitPayLateDay,DebitPayLatId")] DeffInformation deffInformation)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,DebitPayLateDay,DebitPayLatId,IncludeMonthlyOtherObligations")] DeffInformation deffInformation)
         {
+            if (!await CanEditGeneralSettingsAsync())
+                return StatusCode(StatusCodes.Status403Forbidden);
+
             if (id != deffInformation.Id)
             {
                 return NotFound();
@@ -136,6 +142,12 @@ namespace RahalWeb.Controllers
         private bool DeffInformationExists(int id)
         {
             return _context.DeffInformation.Any(e => e.Id == id);
+        }
+
+        private Task<bool> CanEditGeneralSettingsAsync()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            return _context.PasswordData.AnyAsync(user => user.Id == userId && user.DeleteFlag == 0 && user.UserAdmin);
         }
     }
 }

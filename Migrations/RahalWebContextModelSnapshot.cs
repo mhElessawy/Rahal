@@ -58,6 +58,9 @@ namespace RahalWeb.Migrations
                 b.Property<decimal?>("BillPayed")
                     .HasColumnType("money");
 
+                b.Property<decimal?>("PaidOtherObligations")
+                    .HasColumnType("money");
+
                 b.Property<TimeOnly?>("BillTime")
                     .HasColumnType("time");
 
@@ -936,6 +939,9 @@ namespace RahalWeb.Migrations
                 b.Property<double?>("DebitPayLateDay")
                     .HasColumnType("float");
 
+                b.Property<bool>("IncludeMonthlyOtherObligations")
+                    .HasColumnType("bit");
+
                 b.HasKey("Id");
 
                 b.HasIndex("DebitPayLatId")
@@ -1478,9 +1484,6 @@ namespace RahalWeb.Migrations
                     .HasColumnType("bit");
 
                 b.Property<bool>("PaySave")
-                    .HasColumnType("bit");
-
-                b.Property<bool>("IncludeMonthlyOtherObligations")
                     .HasColumnType("bit");
 
                 b.Property<bool>("PayView")

@@ -7,7 +7,6 @@ using RahalWeb.Data;
 using RahalWeb.Models;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 using System.Drawing.Imaging;
 using System.Linq;
 using System.Threading.Tasks;
@@ -315,7 +314,7 @@ namespace RahalWeb.Controllers
 
                 return Json(lastBillNumber);
         }
-        public IActionResult GetLastBillForEmployeeMonthly(int employeeId)
+        public async Task<IActionResult> GetLastBillForEmployeeMonthly(int employeeId)
         {
             // Query your database to get the last bill number for this employee
             var lastBillNumber = _context.Bills
@@ -323,9 +322,8 @@ namespace RahalWeb.Controllers
                 .OrderByDescending(b => b.Id)
                 .FirstOrDefault();
 
-            var billCost = _context.Contracts
-                .Where(a => a.EmployeeId == employeeId && a.DeleteFlag == 0 && a.Status == 0)
-                .FirstOrDefault(); // Use FirstOrDefault instead of ToList since we only need the first record
+            var billCost = await GetActiveMonthlyContractAsync(employeeId);
+            var monthlyOtherObligations = await GetMonthlyBillOtherObligationsAsync(billCost);
 
             if (lastBillNumber != null)
             {
@@ -339,6 +337,7 @@ namespace RahalWeb.Controllers
                     billPayed = lastBillNumber.BillPayed,
                     noOfDays = lastBillNumber.NoOfDays,
                     dailyCredit = billCost?.DailyCredit,
+                    monthlyOtherObligations,
                     startDate = billCost?.StartDate
                 });
             }
@@ -348,12 +347,31 @@ namespace RahalWeb.Controllers
                 return Json(new
                 {
                     dailyCredit = billCost.DailyCredit,
+                    monthlyOtherObligations,
                     startDate = billCost.StartDate
                 });
             }
 
             // If neither bill nor contract data exists
             return Json(null);
+        }
+
+        private Task<Contract?> GetActiveMonthlyContractAsync(int? employeeId)
+        {
+            return _context.Contracts
+                .Include(contract => contract.Employee)
+                .Where(contract => contract.EmployeeId == employeeId && contract.DeleteFlag == 0 &&
+                    contract.Status == 0 && contract.ContractType == 1)
+                .OrderBy(contract => contract.Id)
+                .FirstOrDefaultAsync();
+        }
+
+        private async Task<decimal> GetMonthlyBillOtherObligationsAsync(Contract? contract)
+        {
+            if (contract == null || !await _context.IncludesMonthlyOtherObligationsAsync())
+                return 0m;
+
+            return contract.Employee?.Salary ?? 0m;
         }
 
         [HttpGet]
@@ -507,6 +525,7 @@ namespace RahalWeb.Controllers
                 .Include(c => c.Employee)
                 .Include(c => c.Contract)
                 .Include(c => c.User)
+                .Include(bill => bill.ContractDetails)
                 .Where(a => a.Contract!.ContractType == 1);
 
             if (!string.IsNullOrEmpty(CarNoSearch))
@@ -617,6 +636,18 @@ namespace RahalWeb.Controllers
         {
             if (ModelState.IsValid)
             {
+                if (!bill.EmployeeId.HasValue || bill.NoOfDays is not > 0 || !bill.ToDate.HasValue)
+                    return BadRequest("يجب تحديد السائق وعدد الأشهر وتاريخ نهاية الدفع.");
+
+                var contract = await GetActiveMonthlyContractAsync(bill.EmployeeId);
+                if (contract == null)
+                    return NotFound();
+
+                int months = bill.NoOfDays.Value;
+                decimal monthlyOtherObligations = await GetMonthlyBillOtherObligationsAsync(contract);
+                decimal otherObligations = months * monthlyOtherObligations;
+                bill.PaidOtherObligations = otherObligations;
+                bill.BillPayed = months * (contract.DailyCredit ?? 0m) + otherObligations;
 
                 if (bill.BankBillNo == null)
                 {
@@ -635,10 +666,10 @@ namespace RahalWeb.Controllers
                 }
    
                 bill.BillTime = TimeOnly.FromDateTime(DateTime.Now);
-                var contractid = _context.Contracts.Where(a => a.EmployeeId == bill.EmployeeId && a.DeleteFlag == 0 && a.Status == 0)
-                      .Select(a => a.Id)
-                      .FirstOrDefault(); // or .SingleOrDefault() if you expect exactly one
-                bill.ContractId = contractid;
+                bill.ContractId = contract.Id;
+                bill.DeleteFlag = 0;
+                bill.UserId = HttpContext.Session.GetInt32("UserId");
+                bill.UserRecievedId = bill.UserId;
                 _context.Add(bill);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(IndexMonthly));
@@ -656,6 +687,7 @@ namespace RahalWeb.Controllers
             }
 
             var bill = await _context.Bills
+                .Include(bill => bill.ContractDetails)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (bill == null)
             {

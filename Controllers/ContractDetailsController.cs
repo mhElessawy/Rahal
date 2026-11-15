@@ -71,7 +71,7 @@ namespace RahalWeb.Controllers
             if (!hasFilter)
                 return View(new List<ContractDetail>());
 
-            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync();
 
             // لو فيه فلتر → اشتغل الـ query بس على البيانات المفلترة
             var baseQuery = _context.ContractDetails
@@ -305,7 +305,7 @@ namespace RahalWeb.Controllers
             ViewBag.LatePayId = _context.DeffInformation
                                     .FirstOrDefault()?
                                     .DebitPayLatId ?? 0;
-            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            ViewBag.IncludeMonthlyOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync();
 
 
             // Only calculate late pay if daysDifference is positive (payment is late)
@@ -372,6 +372,7 @@ namespace RahalWeb.Controllers
                         UserId = HttpContext.Session.GetInt32("UserId"),
                         UserRecievedId = HttpContext.Session.GetInt32("UserId"),
                         BillPayed = totalPayment,
+                        PaidOtherObligations = otherObligations,
                         BillDate = DateOnly.FromDateTime(DateTime.Now),
                         BillTime = TimeOnly.FromDateTime(DateTime.Now),
                         FromDate = fromdate,
@@ -503,7 +504,7 @@ namespace RahalWeb.Controllers
         public async Task<IActionResult> IndexMonthlyDetails(int? id)
         {
             TempData.Keep();
-            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync();
             ViewBag.IncludeMonthlyOtherObligations = includeOtherObligations;
             var query = _context.ContractDetails.Include(c => c.Bill).Include(c => c.Contract)
                .Include(c => c.Contract!.Employee)
@@ -517,7 +518,7 @@ namespace RahalWeb.Controllers
 
         private async Task<decimal> GetTotalOtherObligationsAsync(IEnumerable<ContractDetail> details)
         {
-            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync(HttpContext.Session.GetInt32("UserId"));
+            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync();
             return includeOtherObligations ? details.Sum(detail => detail.OtherObligations) : 0m;
         }
 

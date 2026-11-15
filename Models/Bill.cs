@@ -41,13 +41,15 @@ public partial class Bill
 
     public string? BillHent { get; set; }
 
-    // Monthly payments store rent and installments in their linked details.
-    // Use the saved bill total, not today's salary, to recover the collected obligations.
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public decimal? PaidOtherObligations { get; set; }
+
+    // Recover the amount from linked installments for bills saved before the amount had its own column.
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-    public decimal OtherObligations => BillHent?.Contains("إلتزامات آخرى") == true
+    public decimal OtherObligations => PaidOtherObligations ?? (BillHent?.Contains("إلتزامات آخرى") == true
         && ContractDetails.Any()
         ? (BillPayed ?? 0m) - ContractDetails.Sum(detail => (detail.DailyCredit ?? 0m) + (detail.CarCredit ?? 0m))
-        : 0m;
+        : 0m);
 
     public string? DeleteReson { get; set; }
 

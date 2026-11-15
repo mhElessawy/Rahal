@@ -28,6 +28,13 @@
                     <label asp-for="DebitPayLateDay" class="form-label">يتحول إلى دين </label>
                     @Html.DropDownList("DebitPayLatId", ViewBag.DebitPayLatId as SelectList, "-- إختيار نوع الغرامة --", new { @class = "form-control", id = "DebitPayLatId", required = "required" })
                 </div>
+                @if (Model.Id == RahalWeb.Models.DeffInformation.GeneralSettingsId)
+                {
+                    <div class="col-md-3">
+                        <label asp-for="IncludeMonthlyOtherObligations" class="form-label">الإلتزامات الأخرى</label>
+                        <input asp-for="IncludeMonthlyOtherObligations" class="form-check-input" />
+                    </div>
+                }
                 <!-- Form Actions -->
                 <div class="col-md-12 mt-4">
                     <div class="d-flex justify-content-between">
