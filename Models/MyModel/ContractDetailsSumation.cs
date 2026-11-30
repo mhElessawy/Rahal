@@ -9,6 +9,7 @@
         public string? EmployeeName { get; set; }
         public decimal TotalDailyCredit { get; set; }
         public decimal TotalCarCredit { get; set; }
+        public decimal TotalOtherObligations { get; set; }
     }
     public class CarInfoWithCreditsViewModel
     {

@@ -122,6 +122,26 @@ public partial class PasswordDatum
 
     public bool EmpTreatment { get; set; } = false;
 
+    public bool ReportsView { get; set; }
+
+    public bool ReportCollection { get; set; }
+
+    public bool ReportDebitCollection { get; set; }
+
+    public bool ReportDebitAddition { get; set; }
+
+    public bool ReportExpenses { get; set; }
+
+    public bool ReportCollectionAudit { get; set; }
+
+    public bool ReportStoppedEmployees { get; set; }
+
+    public bool ReportEmployeeCustody { get; set; }
+
+    public bool ReportCompanyDebitsSummary { get; set; }
+
+    public bool ReportCompanyDebitsDetails { get; set; }
+
     public string? CompanyData { get; set; }
     public virtual ICollection<Bill> Bills { get; set; } = new List<Bill>();
 

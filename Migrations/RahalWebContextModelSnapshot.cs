@@ -1455,6 +1455,36 @@ namespace RahalWeb.Migrations
                     .HasColumnType("int")
                     .HasDefaultValue(0);
 
+                b.Property<bool>("ReportsView")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportCollection")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportDebitCollection")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportDebitAddition")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportExpenses")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportCollectionAudit")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportStoppedEmployees")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportEmployeeCustody")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportCompanyDebitsSummary")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("ReportCompanyDebitsDetails")
+                    .HasColumnType("bit");
+
                 b.Property<bool>("EmpOtherObligationsEdit")
                     .HasColumnType("bit");
 

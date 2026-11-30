@@ -26,7 +26,8 @@ builder.Services.AddDistributedMemoryCache(); // Required for session
 builder.Services.AddHttpContextAccessor(); // .NET 6+
 
 // Removed duplicate AddControllersWithViews()
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add<RahalWeb.Filters.ReportPermissionFilter>());
 
 var app = builder.Build();
 

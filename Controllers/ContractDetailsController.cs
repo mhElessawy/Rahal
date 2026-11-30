@@ -595,6 +595,7 @@ namespace RahalWeb.Controllers
         public async Task<IActionResult> IndexReportAudit(int? selectMonth, int? selectYear, int? KindOfPay, int[] companyId)
         {
             TempData.Keep();
+            bool includeOtherObligations = await _context.IncludesMonthlyOtherObligationsAsync();
 
             TempData["UserCompanyData"] = HttpContext.Session.GetString("UserCompanyData");
 
@@ -677,7 +678,9 @@ namespace RahalWeb.Controllers
                         .ThenInclude(c => c!.Employee)
                     .Include(c => c.Contract)
                         .ThenInclude(c => c!.Car)
-                    .Where(a => a.DeleteFlag == 0 && (a.DailyCredit != 0 || a.CarCredit != 0));
+                    .Where(a => a.DeleteFlag == 0 && (a.DailyCredit != 0 || a.CarCredit != 0 ||
+                        (includeOtherObligations && a.Contract!.Employee!.IncludeMonthlyOtherObligations &&
+                         (a.Contract.Employee.Salary ?? 0m) != 0m)));
 
                 if (KindOfPay == 0)
                 {
@@ -723,7 +726,12 @@ namespace RahalWeb.Controllers
                                 MobileNo = g.First().Contract!.Employee!.MobiileNo ?? "N/A", // Fallback if null
                                 EmployeeName = g.First().Contract!.Employee!.FullNameAr ?? "Unknown",
                                 TotalDailyCredit = (decimal)g.Sum(c => c.DailyCredit),
-                                TotalCarCredit = (decimal)g.Sum(c => c.CarCredit)
+                                TotalCarCredit = (decimal)g.Sum(c => c.CarCredit),
+                                TotalOtherObligations = includeOtherObligations
+                                    ? g.Sum(c => c.Contract!.Employee!.IncludeMonthlyOtherObligations
+                                        ? c.Contract.Employee.Salary ?? 0m
+                                        : 0m)
+                                    : 0m
                             })
                             .OrderBy(x => x.EmpCode)
                             .ToListAsync();

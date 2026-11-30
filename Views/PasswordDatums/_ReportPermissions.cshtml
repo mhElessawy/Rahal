@@ -1,0 +1,42 @@
+@model RahalWeb.Models.PasswordDatum
+<div class="col-md-12 mt-3"><h5 class="border-bottom pb-2">صلاحيات التقارير</h5><p class="text-muted">فعّل قائمة التقارير ثم اختر التقارير المسموح للمستخدم بفتحها.</p></div>
+<div class="col-md-3">
+    <label asp-for="ReportsView" class="form-label">إظهار قائمة التقارير</label>
+    <input asp-for="ReportsView" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportCollection" class="form-label">التحصيل</label>
+    <input asp-for="ReportCollection" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportDebitCollection" class="form-label">تحصيل الديون</label>
+    <input asp-for="ReportDebitCollection" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportDebitAddition" class="form-label">إضافة ديون</label>
+    <input asp-for="ReportDebitAddition" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportExpenses" class="form-label">المصاريف</label>
+    <input asp-for="ReportExpenses" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportCollectionAudit" class="form-label">متابعة التحصيل</label>
+    <input asp-for="ReportCollectionAudit" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportStoppedEmployees" class="form-label">الموظفون المتوقفون</label>
+    <input asp-for="ReportStoppedEmployees" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportEmployeeCustody" class="form-label">العهد</label>
+    <input asp-for="ReportEmployeeCustody" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportCompanyDebitsSummary" class="form-label">ديون الشركات مجمع</label>
+    <input asp-for="ReportCompanyDebitsSummary" class="form-check-input" />
+</div>
+<div class="col-md-3">
+    <label asp-for="ReportCompanyDebitsDetails" class="form-label">ديون الشركات تفصيلي</label>
+    <input asp-for="ReportCompanyDebitsDetails" class="form-check-input" />
+</div>

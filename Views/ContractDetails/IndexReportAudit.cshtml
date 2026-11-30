@@ -6,7 +6,8 @@
  // Calculate totals safely
     var totalDaily = Model?.Sum(item => item?.TotalDailyCredit ?? 0) ?? 0;
     var totalCar = Model?.Sum(item => item?.TotalCarCredit ?? 0) ?? 0;
-    var grandTotal = totalDaily + totalCar;
+    var totalOtherObligations = Model?.Sum(item => item?.TotalOtherObligations ?? 0) ?? 0;
+    var grandTotal = totalDaily + totalCar + totalOtherObligations;
 
 
 }
@@ -388,6 +389,9 @@
                 مبلغ القسط
             </th>
             <th>
+                إلتزامات آخرى
+            </th>
+            <th>
                 الإيجمالي
             </th>
         </tr>
@@ -413,7 +417,10 @@
                     </td>
                    
                      <td>
-                         @((item?.TotalCarCredit ?? 0) + (item?.TotalDailyCredit ?? 0))
+                         @Html.DisplayFor(modelItem => item.TotalOtherObligations)
+                     </td>
+                     <td>
+                         @((item?.TotalCarCredit ?? 0) + (item?.TotalDailyCredit ?? 0) + (item?.TotalOtherObligations ?? 0))
                      </td>
                     
                 </tr>
@@ -422,6 +429,7 @@
             <td colspan="3" style="text-align:left;">المجموع:</td>
             <td>@totalDaily</td>
             <td>@totalCar</td>
+            <td>@totalOtherObligations</td>
             <td>@grandTotal</td>
         </tr>
         

@@ -1,10 +1,14 @@
 ﻿﻿﻿@using Microsoft.AspNetCore.Http
 @using RahalWeb.Models.MyModel
 @inject IHttpContextAccessor HttpContextAccessor
+@inject RahalWeb.Models.RahalWebContext DbContext
+@using Microsoft.EntityFrameworkCore
 
 <!DOCTYPE html>
 @{
-    var user = HttpContextAccessor.HttpContext!.Session.GetObjectFromJson<PasswordDatum>("CurrentUser");
+    var userId = HttpContextAccessor.HttpContext!.Session.GetInt32("UserId");
+    var user = await DbContext.PasswordData.AsNoTracking()
+        .FirstOrDefaultAsync(u => u.Id == userId && u.DeleteFlag == 0) ?? new PasswordDatum();
 }
 
 <html lang="en">
@@ -183,20 +187,50 @@
                                 </ul>
                             </li>
                         }
+                        @if (user.ReportsView)
+                        {
                         <li class="dropdown">
                             <a href="#"><strong><span>التقارير</span></strong> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
                             <ul>
-                                <li><a asp-action="Index" asp-controller="Bills"><strong>التحصيل</strong></a></li>
-                                <li><a asp-action="IndexReport" asp-controller="DebitPayInfoes"><strong>تحصيل الديون</strong></a></li>
-                                <li><a asp-action="IndexReport" asp-controller="DebitInfoes"><strong>إضافة ديون</strong></a></li>
-                                <li><a asp-action="IndexReport" asp-controller="Purshases"><strong>المصاريف</strong></a></li>
-                                <li><a asp-action="IndexReportAudit" asp-controller="ContractDetails"><strong>متابعة التحصيل</strong></a></li>
-                                <li><a asp-action="IndexStopped" asp-controller="ContractDetails"><strong>الموظفون المتوقفون</strong></a></li>
-                                <li><a asp-action="IndexReportTakeMoney" asp-controller="EmployeeTakeMoneys"><strong>العهد</strong></a></li>
-                                <li><a asp-action="IndexPrint" asp-controller="CompanyDebits"><strong>ديون الشركات مجمع</strong></a></li>
-                                <li><a asp-action="Index" asp-controller="CompanyDebitDetails"><strong>ديون الشركات تفصيلي</strong></a></li>
+                                @if (user.ReportCollection)
+                                {
+                                    <li><a asp-action="Index" asp-controller="Bills"><strong>التحصيل</strong></a></li>
+                                }
+                                @if (user.ReportDebitCollection)
+                                {
+                                    <li><a asp-action="IndexReport" asp-controller="DebitPayInfoes"><strong>تحصيل الديون</strong></a></li>
+                                }
+                                @if (user.ReportDebitAddition)
+                                {
+                                    <li><a asp-action="IndexReport" asp-controller="DebitInfoes"><strong>إضافة ديون</strong></a></li>
+                                }
+                                @if (user.ReportExpenses)
+                                {
+                                    <li><a asp-action="IndexReport" asp-controller="Purshases"><strong>المصاريف</strong></a></li>
+                                }
+                                @if (user.ReportCollectionAudit)
+                                {
+                                    <li><a asp-action="IndexReportAudit" asp-controller="ContractDetails"><strong>متابعة التحصيل</strong></a></li>
+                                }
+                                @if (user.ReportStoppedEmployees)
+                                {
+                                    <li><a asp-action="IndexStopped" asp-controller="ContractDetails"><strong>الموظفون المتوقفون</strong></a></li>
+                                }
+                                @if (user.ReportEmployeeCustody)
+                                {
+                                    <li><a asp-action="IndexReportTakeMoney" asp-controller="EmployeeTakeMoneys"><strong>العهد</strong></a></li>
+                                }
+                                @if (user.ReportCompanyDebitsSummary)
+                                {
+                                    <li><a asp-action="IndexPrint" asp-controller="CompanyDebits"><strong>ديون الشركات مجمع</strong></a></li>
+                                }
+                                @if (user.ReportCompanyDebitsDetails)
+                                {
+                                    <li><a asp-action="Index" asp-controller="CompanyDebitDetails"><strong>ديون الشركات تفصيلي</strong></a></li>
+                                }
                             </ul>
                         </li>
+                        }
                         <li class="dropdown">
                             <a href="#"><strong><span>طباعة</span></strong> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
                             <ul>
