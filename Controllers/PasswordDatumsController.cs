@@ -86,13 +86,13 @@ namespace RahalWeb.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(PasswordDatum passwordDatum , List<string> SelectedCompanies)
+        public async Task<IActionResult> Create(PasswordDatum passwordDatum, List<string> SelectedCompanies)
         {
             if (ModelState.IsValid)
             {
 
-                var loginExist = _context.PasswordData.Where(a => a.UserName == passwordDatum.UserName && a.DeleteFlag ==0).ToList();
-                if (loginExist.Count  != 0)
+                var loginExist = _context.PasswordData.Where(a => a.UserName == passwordDatum.UserName && a.DeleteFlag == 0).ToList();
+                if (loginExist.Count != 0)
                 {
                     ModelState.AddModelError("UserName", "اسم المستخدم موجود مسبقا ");
                     return View(passwordDatum);

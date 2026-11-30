@@ -26,7 +26,7 @@ namespace RahalWeb.Controllers
             _context = context;
         }
         // GET: Bills
-        public async Task<IActionResult> Index(string sortField,string sortOrder, string? CarNoSearch, int? EmpNoSearch, string? ContractNoSearch, int? companyId, int? pageNumber, DateTime? FromDateSearch, DateTime? ToDateSearch, string? EmpNameSearch, int? UserId)
+        public async Task<IActionResult> Index(string sortField, string sortOrder, string? CarNoSearch, int? EmpNoSearch, string? ContractNoSearch, int? companyId, int? pageNumber, DateTime? FromDateSearch, DateTime? ToDateSearch, string? EmpNameSearch, int? UserId)
         {
             TempData["Username"] = HttpContext.Session.GetString("Username");
             ViewData["UserId"] = HttpContext.Session.GetInt32("UserId");
@@ -64,19 +64,19 @@ namespace RahalWeb.Controllers
                 .Include(c => c.ContractDetails)
                 .Include(c => c.Employee)
                 .Include(c => c.Contract)
-                .Include(c => c.Contract!.Car).Where(a=>a.DeleteFlag == 0 )
+                .Include(c => c.Contract!.Car).Where(a => a.DeleteFlag == 0)
                 .OrderByDescending(c => c.Id);
- 
-           //.Select(car => new
-           //{
-           //    Car = car,
-           //    PaidCredits = _context.ContractDetails
-           //    .Where(cd => cd.Contract!.CarId == car.Id && cd.Status == 3)
-           //    .Sum(cd => (decimal?)cd.CarCredit) ?? 0,
-           //    RemainingCredits = _context.ContractDetails
-           //    .Where(cd => cd.Contract!.CarId == car.Id && cd.Status == 0)
-           //    .Sum(cd => (decimal?)cd.CarCredit) ?? 0,
-           //});
+
+            //.Select(car => new
+            //{
+            //    Car = car,
+            //    PaidCredits = _context.ContractDetails
+            //    .Where(cd => cd.Contract!.CarId == car.Id && cd.Status == 3)
+            //    .Sum(cd => (decimal?)cd.CarCredit) ?? 0,
+            //    RemainingCredits = _context.ContractDetails
+            //    .Where(cd => cd.Contract!.CarId == car.Id && cd.Status == 0)
+            //    .Sum(cd => (decimal?)cd.CarCredit) ?? 0,
+            //});
 
 
             ViewBag.UserId = new SelectList(
@@ -191,7 +191,7 @@ namespace RahalWeb.Controllers
         }
         #region "Daily"
 
-        public async Task<IActionResult> IndexDaily(string? CarNoSearch, int? EmpNoSearch, string? ContractNoSearch, int? companyId, int? pageNumber, DateTime? FromDateSearch, DateTime? ToDateSearch , string? EmpNameSearch)
+        public async Task<IActionResult> IndexDaily(string? CarNoSearch, int? EmpNoSearch, string? ContractNoSearch, int? companyId, int? pageNumber, DateTime? FromDateSearch, DateTime? ToDateSearch, string? EmpNameSearch)
         {
 
             ViewBag.Companies = new SelectList(
@@ -204,11 +204,11 @@ namespace RahalWeb.Controllers
                companyId);
 
 
-           
+
             var query = _context.Bills
                 .Include(c => c.Employee)
-                .Include(c=>c.Contract)
-                .Include(c=>c.User)
+                .Include(c => c.Contract)
+                .Include(c => c.User)
                 .Where(a => a.Contract!.ContractType == 0);
 
             if (!string.IsNullOrEmpty(CarNoSearch))
@@ -281,8 +281,8 @@ namespace RahalWeb.Controllers
             {
                 ViewData["ToDateFilter"] = ToDateSearch.Value.ToString("yyyy-MM-dd");
             }
-                // Convert to string
-               
+            // Convert to string
+
             @ViewData["EmpNameFilter"] = EmpNameSearch;
 
             // Pagination
@@ -291,7 +291,7 @@ namespace RahalWeb.Controllers
 
         }
 
- 
+
         public IActionResult GetLastBillForEmployee(int employeeId)
         {
             // Query your database to get the last bill number for this employee
@@ -312,7 +312,7 @@ namespace RahalWeb.Controllers
                 ViewBag.billCost = "";
             }
 
-                return Json(lastBillNumber);
+            return Json(lastBillNumber);
         }
         public async Task<IActionResult> GetLastBillForEmployeeMonthly(int employeeId)
         {
@@ -380,12 +380,12 @@ namespace RahalWeb.Controllers
             int maxBillNo = _context.Bills.Max(a => a.BillNo)!.Value;
             ViewBag.maxBillNo = maxBillNo + 1;
 
-            var contract = await _context.Contracts.Include(c=>c.Employee).Where(a=>a.Id == id).FirstOrDefaultAsync();
-            
-            
+            var contract = await _context.Contracts.Include(c => c.Employee).Where(a => a.Id == id).FirstOrDefaultAsync();
+
+
             ViewBag.EmployeeId = contract?.Employee?.FullNameAr ?? "Not available";
             ViewBag.EmpId = contract!.EmployeeId;
-            
+
             ViewBag.dailyCost = contract.DailyCredit;
 
             var lastBillNumber = _context.Bills
@@ -393,11 +393,11 @@ namespace RahalWeb.Controllers
                             .OrderByDescending(b => b.Id)
                             .FirstOrDefault();
 
-            ViewBag.LastBill = lastBillNumber; 
+            ViewBag.LastBill = lastBillNumber;
             if (lastBillNumber == null)
             {
                 ViewBag.fromDate = contract.StartDate;
-                
+
             }
             else
             {
@@ -405,7 +405,7 @@ namespace RahalWeb.Controllers
                 ViewBag.fromDate = toDate.AddDays(1);
             }
 
-                var bank = _context.Deffs.Where(a => a.DeffType == 9).ToList();
+            var bank = _context.Deffs.Where(a => a.DeffType == 9).ToList();
 
             ViewBag.BankId = new SelectList(bank, "Id", "DeffName");
 
@@ -417,7 +417,7 @@ namespace RahalWeb.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateDaily( Bill bill)
+        public async Task<IActionResult> CreateDaily(Bill bill)
         {
             if (ModelState.IsValid)
             {
@@ -427,19 +427,19 @@ namespace RahalWeb.Controllers
                     bill.BankIntNo = 568;
                 }
 
-                DateOnly currentDate = DateOnly.FromDateTime( DateTime.Now);
-                int daysDifference =  currentDate.DayNumber - bill.ToDate!.Value.DayNumber;
+                DateOnly currentDate = DateOnly.FromDateTime(DateTime.Now);
+                int daysDifference = currentDate.DayNumber - bill.ToDate!.Value.DayNumber;
 
                 bill.LateDays = daysDifference;
 
 
-                bill.BillTime= TimeOnly .FromDateTime(DateTime.Now);
+                bill.BillTime = TimeOnly.FromDateTime(DateTime.Now);
                 var contractid = _context.Contracts.Where(a => a.EmployeeId == bill.EmployeeId && a.DeleteFlag == 0 && a.Status == 0)
                       .Select(a => a.Id)
                       .FirstOrDefault(); // or .SingleOrDefault() if you expect exactly one
 
                 bill.ContractId = contractid;
-                
+
                 bill.BillHent = "إيجار يومي";
 
                 _context.Add(bill);
@@ -619,7 +619,7 @@ namespace RahalWeb.Controllers
             ViewBag.maxBillNo = maxBillNo + 1;
 
             var employeesWithContracts = _context.EmployeeInfos.Where(employee =>
-                                         _context.Contracts.Any(contract => contract.EmployeeId == employee.Id && contract.DeleteFlag == 0 && contract.Status == 0 && contract.ContractType==1))
+                                         _context.Contracts.Any(contract => contract.EmployeeId == employee.Id && contract.DeleteFlag == 0 && contract.Status == 0 && contract.ContractType == 1))
                                         .OrderBy(a => a.FullNameAr)
                                         .ToList();
 
@@ -655,8 +655,8 @@ namespace RahalWeb.Controllers
                 }
 
                 DateOnly currentDate = DateOnly.FromDateTime(DateTime.Now);
-                int daysDifference = currentDate.Month  - bill.ToDate!.Value.Month;
-                if (daysDifference >0 )
+                int daysDifference = currentDate.Month - bill.ToDate!.Value.Month;
+                if (daysDifference > 0)
                 {
                     bill.LateDays = daysDifference;
                 }
@@ -664,7 +664,7 @@ namespace RahalWeb.Controllers
                 {
                     bill.LateDays = 0;
                 }
-   
+
                 bill.BillTime = TimeOnly.FromDateTime(DateTime.Now);
                 bill.ContractId = contract.Id;
                 bill.DeleteFlag = 0;
@@ -706,14 +706,14 @@ namespace RahalWeb.Controllers
                 return NotFound();
             }
 
-            var bill = await _context.Bills.Include(e=>e.Employee).Include(c=>c.Contract)
+            var bill = await _context.Bills.Include(e => e.Employee).Include(c => c.Contract)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (bill == null)
             {
                 return NotFound();
             }
 
-            var contraactDetails = _context.ContractDetails.Where(e => e.ContractId == bill.ContractId && e.Status == 3 
+            var contraactDetails = _context.ContractDetails.Where(e => e.ContractId == bill.ContractId && e.Status == 3
                                                                     && e.DailyCreditDate > bill.ToDate);
             if (!contraactDetails.Any())
             {
@@ -735,7 +735,7 @@ namespace RahalWeb.Controllers
             {
                 Id = bill.Id,
                 DeleteFlag = 1,
-               
+
             };
 
             _context.Attach(BillToUpdate);
@@ -746,7 +746,7 @@ namespace RahalWeb.Controllers
             await _context.SaveChangesAsync();
 
             var contractDetails = _context.ContractDetails
-            .Where(c => c.ContractId == bill.ContractId && c.BillId == bill.Id  && c.Status !=2);
+            .Where(c => c.ContractId == bill.ContractId && c.BillId == bill.Id && c.Status != 2);
 
             if (contractDetails.Any())
             {
@@ -803,7 +803,7 @@ namespace RahalWeb.Controllers
             try
             {
                 // Get filtered data (reuse your existing filtering logic)
-                var bills = GetFilteredBills( CarNoSearch, EmpNoSearch, ContractNoSearch, companyId, pageNumber, FromDateSearch, ToDateSearch, EmpNameSearch, UserId);
+                var bills = GetFilteredBills(CarNoSearch, EmpNoSearch, ContractNoSearch, companyId, pageNumber, FromDateSearch, ToDateSearch, EmpNameSearch, UserId);
 
                 using (var workbook = new XLWorkbook())
                 {
