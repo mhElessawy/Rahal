@@ -373,6 +373,7 @@ namespace RahalWeb.Controllers
                         UserRecievedId = HttpContext.Session.GetInt32("UserId"),
                         BillPayed = totalPayment,
                         PaidOtherObligations = otherObligations,
+                        PaidLatePay = (decimal)latePay,
                         BillDate = DateOnly.FromDateTime(DateTime.Now),
                         BillTime = TimeOnly.FromDateTime(DateTime.Now),
                         FromDate = fromdate,
@@ -387,7 +388,7 @@ namespace RahalWeb.Controllers
                     _context.Add(bill);
                     await _context.SaveChangesAsync();
 
-                    int billId = _context.Bills.Max(a => Convert.ToInt32(a.Id));
+                    int billId = bill.Id;
 
                     for (int i = 0; i < existingDetail.Count; i++)
                     {
@@ -490,13 +491,6 @@ namespace RahalWeb.Controllers
                 return NotFound();
             }
 
-            var latePay = _context.DebitInfos
-                .Where(d => d.EmpId == printBill.EmployeeId &&
-                           d.DebitDate == printBill.BillDate &&
-                           d.DebitTypeId == 452)
-                .Select(d => d.DebitPayed)
-                .FirstOrDefault();
-            ViewBag.LatePay = latePay ?? 0;
             ViewBag.NoOfCredit = _context.ContractDetails.Count(a => a.CarCredit != 0 && a.Status != 3 && a.ContractId == printBill.ContractId);
             return View(printBill);
         }

@@ -86,6 +86,7 @@ public partial class RahalWebContext : DbContext
                 .HasDefaultValue("no");
             entity.Property(e => e.BillPayed).HasColumnType("money");
             entity.Property(e => e.PaidOtherObligations).HasColumnType("money");
+            entity.Property(e => e.PaidLatePay).HasColumnType("money");
             entity.Property(e => e.DeleteFlag).HasDefaultValue(0);
             entity.Property(e => e.DeleteReson).HasMaxLength(500);
             entity.Property(e => e.UserId).HasColumnName("userId");

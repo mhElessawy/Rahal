@@ -15,7 +15,7 @@
     var bankDate = Model?.BankDate?.ToString("dd/MM/yyyy") ?? "N/A";
     var billPayed = Model?.BillPayed ?? 0;
     var otherObligations = Model?.OtherObligations ?? 0m;
-    var latePay = ViewBag.LatePay ?? 0;
+    var latePay = Model?.PaidLatePay ?? 0m;
     var carCredit = ViewBag.NoOfCredit ?? 0;
 }
 

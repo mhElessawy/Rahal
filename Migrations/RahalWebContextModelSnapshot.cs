@@ -58,6 +58,9 @@ namespace RahalWeb.Migrations
                 b.Property<decimal?>("BillPayed")
                     .HasColumnType("money");
 
+                b.Property<decimal?>("PaidLatePay")
+                    .HasColumnType("money");
+
                 b.Property<decimal?>("PaidOtherObligations")
                     .HasColumnType("money");
 

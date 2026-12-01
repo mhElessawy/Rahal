@@ -44,6 +44,9 @@ public partial class Bill
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public decimal? PaidOtherObligations { get; set; }
 
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public decimal? PaidLatePay { get; set; }
+
     // Recover the amount from linked installments for bills saved before the amount had its own column.
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public decimal OtherObligations => PaidOtherObligations ?? (BillHent?.Contains("إلتزامات آخرى") == true
