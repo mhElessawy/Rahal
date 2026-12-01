@@ -25,9 +25,34 @@ namespace RahalWeb.Controllers
         {
             _context = context;
         }
+
+        public override async Task OnActionExecutionAsync(
+            Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context,
+            Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
+        {
+            var action = context.ActionDescriptor.RouteValues["action"];
+            if (string.Equals(action, nameof(Delete), StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(action, nameof(DeleteMonthly), StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(action, nameof(DeleteDaily), StringComparison.OrdinalIgnoreCase))
+            {
+                var userId = HttpContext.Session.GetInt32("UserId");
+                bool canDelete = await _context.PasswordData.AnyAsync(user =>
+                    user.Id == userId && user.DeleteFlag == 0 && user.PayDelete);
+                if (!canDelete)
+                {
+                    context.Result = StatusCode(StatusCodes.Status403Forbidden);
+                    return;
+                }
+            }
+
+            await base.OnActionExecutionAsync(context, next);
+        }
         // GET: Bills
         public async Task<IActionResult> Index(string sortField, string sortOrder, string? CarNoSearch, int? EmpNoSearch, string? ContractNoSearch, int? companyId, int? pageNumber, DateTime? FromDateSearch, DateTime? ToDateSearch, string? EmpNameSearch, int? UserId)
         {
+            var currentUserId = HttpContext.Session.GetInt32("UserId");
+            ViewBag.CanDeleteBill = await _context.PasswordData.AnyAsync(user =>
+                user.Id == currentUserId && user.DeleteFlag == 0 && user.PayDelete);
             TempData["Username"] = HttpContext.Session.GetString("Username");
             ViewData["UserId"] = HttpContext.Session.GetInt32("UserId");
             TempData.Keep(); // Keeps all TempData values

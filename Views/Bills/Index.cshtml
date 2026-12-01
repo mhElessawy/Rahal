@@ -333,7 +333,10 @@
                 <td>@Html.DisplayFor(modelItem => item.BillHent)</td>
                 <td class="action-links">
                     <a asp-action="PayPrint" asp-controller="ContractDetails" asp-route-id="@item.Id" class="btn-info"><i class="fas fa-print"></i> طباعة</a>
-                    <a asp-action="DeleteMonthly" asp-controller="Bills" asp-route-id="@item.Id" class="btn-info"><i class="fas fa-print"></i> حذف</a>
+                    @if (ViewBag.CanDeleteBill == true)
+                    {
+                        <a asp-action="DeleteMonthly" asp-controller="Bills" asp-route-id="@item.Id" class="btn-info"><i class="fas fa-trash"></i> حذف</a>
+                    }
 
                     </td>
               
