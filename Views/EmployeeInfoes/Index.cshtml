@@ -155,7 +155,7 @@
         display: flex;
         align-items: center;
         gap: 15px;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         justify-content: flex-start;
     }
 
@@ -364,6 +364,11 @@
                 </div>
 
                 <div class="form-field">
+                    <label for="civilIdSearch">بحث بالرقم المدني:</label>
+                    <input type="text" id="civilIdSearch" name="civilIdSearch" inputmode="numeric" value="@ViewData["CivilIdFilter"]" placeholder="الرقم المدني" class="form-control" style="width:160px" />
+                </div>
+
+                <div class="form-field">
                     <label for="companyId">بحث باسم الشركة:</label>
                     <select name="companyId" asp-items="ViewBag.Companies" class="form-control" style="width:180px">
                         <option value="">-- جميع الشركات --</option>
@@ -435,6 +440,7 @@
            asp-route-pageNumber="@(Model.PageIndex - 1)"
            asp-route-searchString="@ViewData["CurrentFilter"]"
            asp-route-nameSearch="@ViewData["NameFilter"]"
+           asp-route-civilIdSearch="@ViewData["CivilIdFilter"]"
            asp-route-companyId="@ViewData["CompanyFilter"]"
            class="btn btn-default @prevDisabled">
             السابق
@@ -446,6 +452,7 @@
            asp-route-pageNumber="@(Model.PageIndex + 1)"
            asp-route-searchString="@ViewData["CurrentFilter"]"
            asp-route-nameSearch="@ViewData["NameFilter"]"
+           asp-route-civilIdSearch="@ViewData["CivilIdFilter"]"
            asp-route-companyId="@ViewData["CompanyFilter"]"
            class="btn btn-default @nextDisabled">
             التالي
@@ -498,6 +505,7 @@
 
         addInput('searchString', searchString);
         addInput('nameSearch', nameSearch);
+        addInput('civilIdSearch', document.querySelector('input[name="civilIdSearch"]').value);
         addInput('companyId', companyId);
 
         document.body.appendChild(form);

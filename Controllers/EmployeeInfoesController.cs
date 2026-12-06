@@ -31,7 +31,7 @@ namespace RahalWeb.Controllers
         }
 
         // GET: EmployeeInfoes
-        public async Task<IActionResult> Index(int? searchString, string nameSearch, int? companyId, int? pageNumber)
+        public async Task<IActionResult> Index(int? searchString, string nameSearch, int? companyId, int? pageNumber, string? civilIdSearch = null)
         {
             try
             {
@@ -83,6 +83,13 @@ namespace RahalWeb.Controllers
                     query = (IOrderedQueryable<EmployeeInfo>)query.Where(e => e.CompanyId == companyId.Value);
                 }
 
+                civilIdSearch = civilIdSearch?.Trim();
+                if (!string.IsNullOrEmpty(civilIdSearch))
+                {
+                    query = (IOrderedQueryable<EmployeeInfo>)query.Where(e => e.CivilId != null && e.CivilId.Contains(civilIdSearch));
+                }
+
+                ViewData["CivilIdFilter"] = civilIdSearch;
                 // Store current search values for the view
                 ViewData["CurrentFilter"] = searchString;
                 ViewData["NameFilter"] = nameSearch;
@@ -170,6 +177,20 @@ namespace RahalWeb.Controllers
             var companyIds = userCompanyData.Split(',').Select(int.Parse).ToList();
             var companyIdsString = string.Join(",", companyIds);
 
+            employeeInfo.CivilId = employeeInfo.CivilId?.Trim();
+            var fullNameAr = string.Join(" ", new[] { employeeInfo.FirstNameAr, employeeInfo.SecondNameAr, employeeInfo.ThirdNameAr, employeeInfo.LastNameAr }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!.Trim()));
+            var fullNameEn = string.Join(" ", new[] { employeeInfo.FirstNameEn, employeeInfo.SecondNameEn, employeeInfo.ThirdNameEn, employeeInfo.LastNameEn }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!.Trim()));
+            if (ModelState.IsValid)
+            {
+                var employees = _context.EmployeeInfos.Where(e => e.DeleteFlag == 0);
+                if (!string.IsNullOrEmpty(fullNameAr) && await employees.AnyAsync(e =>
+                    (e.FullNameAr ?? "").Trim().Replace("  ", " ").Replace("  ", " ").Replace("  ", " ") == fullNameAr))
+                    ModelState.AddModelError("FirstNameAr", "اسم الموظف بالعربي موجود مسبقا");
+                if (!string.IsNullOrEmpty(fullNameEn) && await employees.AnyAsync(e =>
+                    (e.FullNameEn ?? "").Trim().Replace("  ", " ").Replace("  ", " ").Replace("  ", " ") == fullNameEn))
+                    ModelState.AddModelError("FirstNameEn", "اسم الموظف بالإنجليزي موجود مسبقا");
+            }
+
             if (ModelState.IsValid)
             {
 
@@ -178,12 +199,12 @@ namespace RahalWeb.Controllers
 
                 if (empCodeExists)
                 {
-                    ModelState.AddModelError("Empcode", "كود الموظف موجود مسبقا");
+                    ModelState.AddModelError("EmpCode", "كود الموظف موجود مسبقا");
                 }
                 else
                 {
                     bool civilIdExists = _context.EmployeeInfos
-                        .Any(a => a.CivilId == employeeInfo.CivilId && a.DeleteFlag == 0);
+                        .Any(a => a.CivilId != null && a.CivilId.Trim() == employeeInfo.CivilId && a.DeleteFlag == 0);
 
                     if (civilIdExists)
                     {
@@ -191,8 +212,8 @@ namespace RahalWeb.Controllers
                     }
                     else
                     {
-                        employeeInfo.FullNameAr = employeeInfo.FirstNameAr + " " + employeeInfo.SecondNameAr + " " + employeeInfo.ThirdNameAr + " " + employeeInfo.LastNameAr;
-                        employeeInfo.FullNameEn = employeeInfo.FirstNameEn + " " + employeeInfo.SecondNameEn + " " + employeeInfo.ThirdNameEn + " " + employeeInfo.LastNameEn;
+                        employeeInfo.FullNameAr = fullNameAr;
+                        employeeInfo.FullNameEn = fullNameEn;
                         employeeInfo.DeleteFlag = 0;
                         employeeInfo.UserId = HttpContext.Session.GetInt32("UserId");
                         employeeInfo.IncludeMonthlyOtherObligations &= canEditOtherObligations;
@@ -1075,12 +1096,12 @@ namespace RahalWeb.Controllers
             return result == PasswordVerificationResult.Success;
         }
 
-        public IActionResult ExportToExcel(int? searchString = null, string? nameSearch = "", int? companyId = null)
+        public IActionResult ExportToExcel(int? searchString = null, string? nameSearch = "", int? companyId = null, string? civilIdSearch = null)
         {
             try
             {
                 // Get filtered data
-                var employees = GetFilteredEmployees(searchString, nameSearch, companyId);
+                var employees = GetFilteredEmployees(searchString, nameSearch, companyId, civilIdSearch);
 
                 using (var workbook = new XLWorkbook())
                 {
@@ -1140,7 +1161,7 @@ namespace RahalWeb.Controllers
         }
 
         // Helper method to get filtered data
-        private IQueryable<EmployeeInfo> GetFilteredEmployees(int? searchString, string? nameSearch, int? companyId)
+        private IQueryable<EmployeeInfo> GetFilteredEmployees(int? searchString, string? nameSearch, int? companyId, string? civilIdSearch)
         {
             var query = _context.EmployeeInfos
                 .Include(e => e.Company)
@@ -1160,6 +1181,10 @@ namespace RahalWeb.Controllers
             {
                 query = query.Where(e => e.CompanyId == companyId.Value);
             }
+
+            civilIdSearch = civilIdSearch?.Trim();
+            if (!string.IsNullOrEmpty(civilIdSearch))
+                query = query.Where(e => e.CivilId != null && e.CivilId.Contains(civilIdSearch));
 
             return query;
         }
